@@ -1,63 +1,147 @@
 # Automação Inteligente de Atendimento e Qualificação de Leads
 
-Projeto prático implementado e personalizado por **Matheus Modesto**, com melhorias no gerenciamento de estado, segurança das respostas e transferência para atendimento humano (handoff).
+Automação conversacional desenvolvida com **n8n e LLMs** para receber mensagens, manter contexto, identificar intenção, qualificar leads, controlar o estado do funil e encaminhar casos para atendimento humano quando necessário.
 
-## Visão geral
+O projeto demonstra uma abordagem híbrida: a IA interpreta linguagem natural e extrai informações, enquanto regras determinísticas controlam decisões críticas do fluxo.
 
-A automação recebe mensagens por webhook, organiza o histórico da conversa, identifica a intenção do lead com apoio de um modelo de linguagem e aplica regras determinísticas antes de gerar a resposta. Quando necessário, encaminha o contato para atendimento humano com o contexto já estruturado.
+## 🎯 Objetivo
 
-## Visão do fluxo
+Automatizar etapas iniciais de atendimento e qualificação sem depender exclusivamente do modelo de linguagem para controlar o processo comercial.
+
+A solução foi estruturada para:
+
+- receber mensagens por webhook;
+- consolidar mensagens enviadas em sequência;
+- manter histórico e estado do lead;
+- interpretar intenção e dados com IA;
+- controlar o funil por regras explícitas;
+- gerar respostas contextualizadas;
+- validar respostas antes do envio;
+- realizar handoff para atendimento humano.
+
+## 🧩 Arquitetura do fluxo
+
+```text
+Canal de atendimento / Webhook
+            ↓
+           n8n
+            ↓
+Normalização e validação do evento
+            ↓
+Controle de duplicidade e estado
+            ↓
+Histórico da conversa
+            ↓
+LLM: intenção + extração estruturada
+            ↓
+Motor determinístico do funil
+            ↓
+Geração e validação da resposta
+            ↓
+Persistência do novo estado
+            ↓
+Resposta automática ou handoff humano
+```
+
+## 🖼️ Visão do workflow
 
 ![Workflow de atendimento e qualificação de leads no n8n](docs/workflow.png)
 
-## Principais recursos
+## ⚙️ Principais recursos
 
-- Recebimento e normalização de eventos via webhook;
-- filtro de mensagens e prevenção de processamento duplicado;
-- histórico e estado persistente da conversa;
-- classificação de intenção e extração de dados em JSON;
-- motor determinístico para controle do funil;
-- geração de respostas controladas por LLM;
+- Recepção e normalização de eventos via webhook;
+- prevenção de processamento duplicado;
+- agrupamento de mensagens enviadas em sequência;
+- histórico persistente da conversa;
+- gerenciamento de estado do lead;
+- classificação de intenção com LLM;
+- extração de dados em JSON estruturado;
+- regras determinísticas para controle do funil;
+- geração de respostas contextualizadas;
 - validação comercial e de segurança;
-- handoff para atendimento humano;
-- registro de eventos e controle de mensagens enviadas.
+- transferência para atendimento humano com contexto preservado;
+- registro dos eventos e mensagens processadas.
 
-## Tecnologias utilizadas
+## 🧠 Decisões técnicas
 
-- n8n;
-- LLM via OpenRouter;
-- Google Sheets;
-- n8n Data Tables;
-- webhooks e requisições HTTP;
-- integração com canal de atendimento por API.
+### IA para interpretação, regras para controle
 
-## Estrutura do fluxo
+O modelo de linguagem é utilizado principalmente para compreender mensagens e extrair informações. Decisões críticas do fluxo permanecem controladas por regras explícitas no workflow.
 
-1. Recebe e valida a mensagem.
-2. Recupera o histórico e o estado do lead.
-3. Classifica a intenção e extrai informações estruturadas.
-4. Aplica regras do funil e prepara o contexto.
-5. Gera e valida a resposta.
-6. Salva o novo estado e registra os eventos.
-7. Envia a resposta ou aciona o handoff humano.
+Essa separação reduz comportamentos imprevisíveis e facilita manutenção, testes e auditoria.
 
-## Arquivo da automação
+### Estado conversacional
 
-O arquivo importável está em:
+O fluxo mantém informações persistentes sobre a etapa do atendimento e dados já coletados, evitando que cada mensagem seja tratada como uma conversa nova.
 
-`workflow/automacao-atendimento-qualificacao.json`
+### Handoff humano
 
-## Como utilizar
+Quando a automação encontra uma situação fora das regras previstas ou quando o usuário solicita atendimento humano, o fluxo pode interromper a automação e preservar o contexto para continuidade manual.
 
-1. Importe o JSON no n8n.
-2. Configure as credenciais do Google Sheets e do provedor de LLM.
-3. Substitua os campos `CONFIGURE_*` pelos identificadores e endpoints do seu ambiente.
-4. Revise os prompts, regras comerciais e integrações antes de ativar a workflow.
+## 🛠️ Tecnologias
 
-## Segurança
+- **n8n** — orquestração do workflow;
+- **LLM via OpenRouter** — interpretação e geração de respostas;
+- **Google Sheets** — histórico e dados operacionais;
+- **n8n Data Tables** — armazenamento de estado e controle interno;
+- **Webhooks / HTTP Requests** — integração entre serviços;
+- **API de mensageria** — entrada e saída das mensagens.
 
-Esta versão foi preparada exclusivamente para portfólio. Credenciais, identificadores, URLs privadas, contatos e referências comerciais foram removidos ou substituídos por exemplos. A workflow é distribuída desativada e não deve ser executada sem configuração prévia.
+## 🔄 Etapas do processamento
 
-## Autoria
+1. Recebe o evento de mensagem.
+2. Valida e normaliza telefone, conteúdo e identificador da mensagem.
+3. Evita eventos duplicados.
+4. Registra a nova mensagem.
+5. Recupera histórico e estado atual do lead.
+6. Consolida mensagens pendentes.
+7. Usa IA para identificar intenção e extrair fatos estruturados.
+8. Aplica as regras determinísticas do funil.
+9. Gera uma resposta adequada ao estado atual.
+10. Valida a saída antes do envio.
+11. Salva o novo estado.
+12. Envia a resposta ou aciona o atendimento humano.
 
-Projeto prático implementado e personalizado por Matheus Modesto. A documentação descreve as adaptações e melhorias aplicadas ao fluxo para demonstrar conhecimentos em automação, agentes de IA, integrações, estado conversacional e segurança.
+## 📁 Arquivo do workflow
+
+O workflow importável está disponível em:
+
+```text
+workflow/automacao-atendimento-qualificacao.json
+```
+
+## ▶️ Como utilizar
+
+1. Importe o arquivo JSON no n8n.
+2. Configure suas próprias credenciais de Google Sheets e provedor de LLM.
+3. Substitua os campos `CONFIGURE_*` pelos IDs e endpoints do ambiente.
+4. Revise prompts, regras de negócio e integrações.
+5. Execute testes com dados fictícios antes de ativar o workflow.
+
+## 🔐 Segurança
+
+A versão publicada foi preparada para portfólio.
+
+- credenciais reais foram removidas;
+- IDs e URLs privadas foram substituídos;
+- dados pessoais e contatos reais não fazem parte do repositório;
+- o workflow é distribuído desativado;
+- decisões críticas não dependem apenas da saída livre do LLM.
+
+## 💡 Competências demonstradas
+
+Este projeto apresenta conhecimentos práticos em:
+
+- automação de processos;
+- agentes e LLMs;
+- engenharia de prompts;
+- estado conversacional;
+- integração de APIs e webhooks;
+- manipulação de dados;
+- desenho de fluxos determinísticos;
+- validação e segurança em automações com IA.
+
+## 👤 Autor
+
+**Matheus Modesto**  
+IA aplicada • Automação de Processos • Agentes de IA
